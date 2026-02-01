@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Öğrenci Çalışma Takip</title>
+
+  <!-- Stil -->
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+      max-width: 600px;
+      margin: auto;
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    select, input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #45a049;
+    }
+
+    canvas {
+      margin-top: 30px;
+      background: white;
+      padding: 10px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>📚 Öğrenci Çalışma Takibi</h2>
+
+  <!-- Sabit dersler -->
+  <select id="ders">
+    <option value="Matematik">Matematik</option>
+    <option value="Fizik">Fizik</option>
+    <option value="Kimya">Kimya</option>
+    <option value="Türkçe">Türkçe</option>
+  </select>
+
+  <!-- Süre -->
+  <input id="sure" type="number" placeholder="Çalışma süresi (dakika)">
+
+  <!-- Kaydet -->
+  <button onclick="ekle()">Kaydet</button>
+
+  <!-- Grafik -->
+  <canvas id="grafik" height="200"></canvas>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Uygulama Kodu -->
+  <script>
+    // 1️⃣ Varsayılan veri yapısı
+    const varsayilanVeri = {
+      Matematik: 0,
+      Fizik: 0,
+      Kimya: 0,
+      Türkçe: 0
+    };
+
+    // 2️⃣ LocalStorage'dan veri çek
+    let veriler = JSON.parse(localStorage.getItem("calismaVerileri")) 
+                  || { ...varsayilanVeri };
+
+    // 3️⃣ Grafik oluştur
+    const ctx = document.getElementById("grafik");
+
+    const grafik = new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: Object.keys(veriler),
+        datasets: [{
+          label: "Toplam Dakika",
+          data: Object.values(veriler)
+        }]
+      },
+      options: {
+        responsive: true
+      }
+    });
+
+    // 4️⃣ Kayıt ekleme fonksiyonu
+    function ekle() {
+      const ders = document.getElementById("ders").value;
+      const sure = Number(document.getElementById("sure").value);
+
+      if (!sure || sure <= 0) {
+        alert("Geçerli bir süre gir");
+        return;
+      }
+
+      // Veriyi güncelle
+      veriler[ders] += sure;
+
+      // LocalStorage'a kaydet
+      localStorage.setItem("calismaVerileri", JSON.stringify(veriler));
+
+      // Grafiği güncelle
+      grafik.data.datasets[0].data = Object.values(veriler);
+      grafik.update();
+
+      // Input temizle
+      document.getElementById("sure").value = "";
+    }
+  </script>
+
+</body>
+</html>
